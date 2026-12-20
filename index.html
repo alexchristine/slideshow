@@ -379,7 +379,7 @@ function parseExifTime(s) {
   return Number.isFinite(t) && t > 0 ? t : null;
 }
 
-async function listDrive() {
+async function listDrive(quiet = false) {
   const root = folderIdFrom(S.folder);
   if (!root) throw new Error('Set a Google Drive folder in Settings');
   const fields = 'nextPageToken,files(id,name,mimeType,createdTime,modifiedTime,thumbnailLink,imageMediaMetadata(time))';
@@ -408,7 +408,7 @@ async function listDrive() {
         });
       }
       pageToken = res.nextPageToken || '';
-      toast(`Loading photos… ${items.length}`, { sticky: true });
+      if (!quiet) toast(`Loading photos… ${items.length}`, { sticky: true });
     } while (pageToken);
   }
   return items;
@@ -855,8 +855,8 @@ function updateInfo() {
   $('#topinfo').textContent = S.showInfo && P.started ? `${Order.items.length} photos · ${labels[S.order]}` : '';
 }
 
-async function loadLibrary() {
-  const items = S.source === 'local' ? listLocal() : await listDrive();
+async function loadLibrary(quiet = false) {
+  const items = S.source === 'local' ? listLocal() : await listDrive(quiet);
   Order.setItems(items);
   updateInfo();
   return items;
@@ -880,7 +880,7 @@ async function start(interactive) {
     await go(1);
     clearInterval(P.refreshTimer);
     if (S.source !== 'local' && S.refreshMin > 0) {
-      P.refreshTimer = setInterval(() => { if (canFetch()) loadLibrary().catch(e => console.warn('Refresh failed', e)); }, S.refreshMin * 60000);
+      P.refreshTimer = setInterval(() => { if (canFetch()) loadLibrary(true).catch(e => console.warn('Refresh failed', e)); }, S.refreshMin * 60000);
     }
   } catch (e) {
     console.error(e);

@@ -1,6 +1,6 @@
 // Makes the slideshow installable and lets the app itself open without a connection.
 // Photos are never cached here: they come from Google Drive each time.
-const CACHE = 'slideshow-v1';
+const CACHE = 'slideshow-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
